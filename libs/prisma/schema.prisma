@@ -6,7 +6,7 @@
 
 generator client {
   provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  binaryTargets = ["native"]
 }
 
 datasource db {
@@ -14,8 +14,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id         Int      @id @default(autoincrement())
+  avatar     String
+  username   String
+  telegramId Int
+  Debtor     Debtor[]
+  Split      Split[]
+}
+
 model Split {
   id           Int      @id @default(autoincrement())
+  creator      User     @relation(fields: [creatorId], references: [id])
   creatorId    Int
   debtors      Debtor[]
   creationDate DateTime
@@ -28,7 +38,9 @@ model Debtor {
   id      Int       @id @default(autoincrement())
   Split   Split     @relation(fields: [splitId], references: [id])
   splitId Int
-  userId  Int
+  user    User      @relation(fields: [userid], references: [id])
+  userid  Int
   amount  Int
+  name    String
   payDate DateTime?
 }
