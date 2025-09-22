@@ -2,7 +2,6 @@ import {
   Controller,
   Get,
   Post,
-  Patch,
   Delete,
   Param,
   Body,
@@ -12,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { SplitsService } from './splits.service';
 import { CreateSplitDto } from './dto/create-split.dto';
-import { UpdateSplitDto } from './dto/update-split.dto';
 
 @Controller('splits')
 export class SplitsController {
@@ -24,26 +22,18 @@ export class SplitsController {
     return this.splitsService.createSplit(createSplitDto);
   }
 
-  @Get('split/:splitId')
+  @Get(':splitId')
   getSplit(@Param('splitId', ParseIntPipe) splitId: number) {
     return this.splitsService.getSplit(splitId);
   }
 
-  @Patch('split/:splitId')
-  editSplit(
-    @Param('splitId', ParseIntPipe) splitId: number,
-    @Body() updateSplitDto: UpdateSplitDto
-  ) {
-    return this.splitsService.editSplit(splitId, updateSplitDto);
-  }
-
-  @Delete('split/:splitId')
+  @Delete(':splitId')
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteSplit(@Param('splitId', ParseIntPipe) splitId: number) {
     return this.splitsService.deleteSplit(splitId);
   }
 
-  @Get(':userId')
+  @Get('/user/:userId')
   getSplitsByUserId(@Param('userId', ParseIntPipe) userId: number) {
     return this.splitsService.getSplitsByUserId(userId);
   }
