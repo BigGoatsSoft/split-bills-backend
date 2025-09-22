@@ -5,13 +5,8 @@ import { SplitsModule } from './splits/splits.module';
 import { DebtsModule } from './debts/debts.module';
 
 @Module({
-  imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-    UsersModule,
-    SplitsModule,
-    DebtsModule,
-  ],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), UsersModule, SplitsModule, DebtsModule],
   controllers: [],
   providers: [],
 })
-export class AppModule { }
+export class AppModule {}

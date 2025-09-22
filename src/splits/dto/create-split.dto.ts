@@ -2,41 +2,41 @@ import { IsNotEmpty, IsString, IsInt, IsOptional, IsArray, ValidateNested } from
 import { Type } from 'class-transformer';
 
 export class CreateDebtorDto {
-    @IsNotEmpty()
-    @IsInt()
-    userid: number;
+  @IsNotEmpty()
+  @IsInt()
+  userid: number;
 
-    @IsNotEmpty()
-    @IsInt()
-    amount: number;
+  @IsNotEmpty()
+  @IsInt()
+  amount: number;
 
-    @IsNotEmpty()
-    @IsString()
-    name: string;
+  @IsNotEmpty()
+  @IsString()
+  name: string;
 
-    @IsOptional()
-    payDate?: Date;
+  @IsOptional()
+  payDate?: Date;
 }
 
 export class CreateSplitDto {
-    @IsNotEmpty()
-    @IsInt()
-    creatorId: number;
+  @IsNotEmpty()
+  @IsInt()
+  creatorId: number;
 
-    @IsNotEmpty()
-    @IsString()
-    name: string;
+  @IsNotEmpty()
+  @IsString()
+  name: string;
 
-    @IsOptional()
-    @IsString()
-    description?: string;
+  @IsOptional()
+  @IsString()
+  description?: string;
 
-    @IsNotEmpty()
-    @IsInt()
-    currencyId: number;
+  @IsNotEmpty()
+  @IsInt()
+  currencyId: number;
 
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => CreateDebtorDto)
-    debtors: CreateDebtorDto[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateDebtorDto)
+  debtors: CreateDebtorDto[];
 }

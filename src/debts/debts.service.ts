@@ -4,43 +4,43 @@ import { Split } from '@prisma/client';
 
 @Injectable()
 export class DebtsService {
-    constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
-    async getDebtsByUserId(userId: number): Promise<Split[]> {
-        return this.prisma.split.findMany({
-            where: {
-                // Splits где пользователь является должником
-                debtors: {
-                    some: {
-                        userid: userId
-                    }
-                }
+  async getDebtsByUserId(userId: number): Promise<Split[]> {
+    return this.prisma.split.findMany({
+      where: {
+        // Splits где пользователь является должником
+        debtors: {
+          some: {
+            userid: userId,
+          },
+        },
+      },
+      include: {
+        creator: {
+          select: {
+            id: true,
+            username: true,
+            avatar: true,
+            telegramId: true,
+          },
+        },
+        debtors: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                username: true,
+                avatar: true,
+                telegramId: true,
+              },
             },
-            include: {
-                creator: {
-                    select: {
-                        id: true,
-                        username: true,
-                        avatar: true,
-                        telegramId: true
-                    }
-                },
-                debtors: {
-                    include: {
-                        user: {
-                            select: {
-                                id: true,
-                                username: true,
-                                avatar: true,
-                                telegramId: true
-                            }
-                        }
-                    }
-                }
-            },
-            orderBy: {
-                creationDate: 'desc'
-            }
-        });
-    }
+          },
+        },
+      },
+      orderBy: {
+        creationDate: 'desc',
+      },
+    });
+  }
 }

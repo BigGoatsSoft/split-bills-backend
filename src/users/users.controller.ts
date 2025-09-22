@@ -1,25 +1,17 @@
-import {
-    Controller,
-    Post,
-    Body,
-    Param,
-    ParseIntPipe,
-    HttpCode,
-    HttpStatus,
-} from '@nestjs/common';
+import { Controller, Post, Body, Param, ParseIntPipe, HttpCode, HttpStatus } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 
 @Controller('users')
 export class UsersController {
-    constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
-    @Post(':telegramId')
-    @HttpCode(HttpStatus.OK)
-    findOrCreateByTelegramId(
-        @Param('telegramId', ParseIntPipe) telegramId: number,
-        @Body() createUserDto: CreateUserDto,
-    ) {
-        return this.usersService.findOrCreateByTelegramId(telegramId, createUserDto);
-    }
+  @Post(':telegramId')
+  @HttpCode(HttpStatus.OK)
+  findOrCreateByTelegramId(
+    @Param('telegramId', ParseIntPipe) telegramId: number,
+    @Body() createUserDto: CreateUserDto
+  ) {
+    return this.usersService.findOrCreateByTelegramId(telegramId, createUserDto);
+  }
 }
