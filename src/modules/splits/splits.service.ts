@@ -7,9 +7,10 @@ import { CreateSplitDto } from './dto/create-split.dto';
 export class SplitsService {
   constructor(private prisma: PrismaService) {}
 
-  async createSplit(createSplitDto: CreateSplitDto): Promise<Split> {
+  async createSplit(creatorId: number, createSplitDto: CreateSplitDto): Promise<Split> {
     return this.prisma.split.create({
       data: {
+        creatorId,
         ...createSplitDto,
         creationDate: new Date(),
         debtors: {

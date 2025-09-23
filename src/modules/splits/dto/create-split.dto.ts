@@ -20,10 +20,6 @@ export class CreateDebtorDto {
 
 export class CreateSplitDto {
   @IsNotEmpty()
-  @IsInt()
-  creatorId: number;
-
-  @IsNotEmpty()
   @IsString()
   name: string;
 

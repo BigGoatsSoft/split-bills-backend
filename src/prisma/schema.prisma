@@ -41,8 +41,8 @@ model Debtor {
   id      Int       @id @default(autoincrement())
   split   Split     @relation(fields: [splitId], references: [id])
   splitId Int
-  user    User      @relation(fields: [userid], references: [id])
-  userid  Int
+  user    User?     @relation(fields: [userId], references: [id])
+  userId  Int?
   amount  Int
   name    String
   payDate DateTime?

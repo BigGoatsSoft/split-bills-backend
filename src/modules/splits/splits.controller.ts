@@ -8,7 +8,9 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
+  Req,
 } from '@nestjs/common';
+import { Request } from 'express';
 import { SplitsService } from './splits.service';
 import { CreateSplitDto } from './dto/create-split.dto';
 
@@ -18,8 +20,8 @@ export class SplitsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  createSplit(@Body() createSplitDto: CreateSplitDto) {
-    return this.splitsService.createSplit(createSplitDto);
+  createSplit(@Req() request: Request, @Body() createSplitDto: CreateSplitDto) {
+    return this.splitsService.createSplit(request.user.id, createSplitDto);
   }
 
   @Get(':splitId')
