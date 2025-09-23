@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { SplitsService } from './splits.service';
 import { SplitsController } from './splits.controller';
-import { PrismaModule } from '../../libs/prisma/prisma.module';
+import { PrismaModule } from '@/prisma/prisma.module';
 
 @Module({
   imports: [PrismaModule],

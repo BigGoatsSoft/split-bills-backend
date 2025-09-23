@@ -15,12 +15,15 @@ datasource db {
 }
 
 model User {
-  id         Int      @id @default(autoincrement())
-  avatar     String
-  username   String
-  telegramId Int
-  Debtor     Debtor[]
-  Split      Split[]
+  id                  Int                @id @default(autoincrement())
+  avatar              String
+  username            String
+  telegramId          Int
+  bankAccountId       Int?
+  bankOperationLink   BankOperationLink? @relation(fields: [bankOperationLinkId], references: [id])
+  Debtor              Debtor[]
+  Split               Split[]
+  bankOperationLinkId Int?
 }
 
 model Split {
@@ -36,11 +39,19 @@ model Split {
 
 model Debtor {
   id      Int       @id @default(autoincrement())
-  Split   Split     @relation(fields: [splitId], references: [id])
+  split   Split     @relation(fields: [splitId], references: [id])
   splitId Int
   user    User      @relation(fields: [userid], references: [id])
   userid  Int
   amount  Int
   name    String
   payDate DateTime?
+}
+
+model BankOperationLink {
+  id       Int    @id @default(autoincrement())
+  name     String
+  url      String
+  imageUrl String
+  User     User[]
 }
