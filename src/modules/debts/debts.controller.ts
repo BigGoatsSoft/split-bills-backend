@@ -1,12 +1,14 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+
+import { Controller, Get, Req } from '@nestjs/common';
+import { Request } from 'express';
 import { DebtsService } from './debts.service';
 
 @Controller('debts')
 export class DebtsController {
   constructor(private readonly debtsService: DebtsService) {}
 
-  @Get(':userId')
-  getDebtsByUserId(@Param('userId', ParseIntPipe) userId: number) {
-    return this.debtsService.getDebtsByUserId(userId);
+  @Get('/me')
+  getDebtsByUserId(@Req() request: Request) {
+    return this.debtsService.getDebtsByUserId(request.user.id);
   }
 }

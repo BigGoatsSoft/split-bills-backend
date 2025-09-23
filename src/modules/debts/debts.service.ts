@@ -9,10 +9,9 @@ export class DebtsService {
   async getDebtsByUserId(userId: number): Promise<Split[]> {
     return this.prisma.split.findMany({
       where: {
-        // Splits где пользователь является должником
         debtors: {
           some: {
-            userid: userId,
+            userId: userId,
           },
         },
       },

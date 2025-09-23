@@ -7,6 +7,35 @@ import { CreateSplitDto } from './dto/create-split.dto';
 export class SplitsService {
   constructor(private prisma: PrismaService) {}
 
+
+  async getPaylinkBySplitId(userId: number, splitId: number) {
+    const split = await this.prisma.split.findUnique({
+      where: { id: splitId },
+      select: {
+        creator: { select: { bankOperationLinkId: true } },
+        debtors: { select: { userId: true } },
+      },
+    });
+    if (!split) {
+      throw new NotFoundException('Split not found');
+    }
+    const isDebtor = split.debtors.some((d) => d.userId === userId);
+    if (!isDebtor) {
+      throw new NotFoundException('You are not a debtor in this split');
+    }
+    const bankOperationLinkId = split.creator.bankOperationLinkId;
+    if (!bankOperationLinkId) {
+      throw new NotFoundException('Creator has no bankOperationLink');
+    }
+    const bankOperationLink = await this.prisma.bankOperationLink.findUnique({
+      where: { id: bankOperationLinkId },
+    });
+    if (!bankOperationLink) {
+      throw new NotFoundException('BankOperationLink not found');
+    }
+    return bankOperationLink;
+  }
+
   async createSplit(creatorId: number, createSplitDto: CreateSplitDto): Promise<Split> {
     return this.prisma.split.create({
       data: {
@@ -43,7 +72,16 @@ export class SplitsService {
     return split;
   }
 
-  async deleteSplit(splitId: number): Promise<Split> {
+  async deleteSplit(userId: number, splitId: number): Promise<Split> {
+    const split = await this.prisma.split.findUnique({
+      where: { id: splitId },
+    });
+    if (!split) {
+      throw new NotFoundException(`Split with ID ${splitId} not found`);
+    }
+    if (split.creatorId !== userId) {
+      throw new NotFoundException('You are not the creator of this split');
+    }
     return this.prisma.split.delete({
       where: { id: splitId },
     });
@@ -52,7 +90,6 @@ export class SplitsService {
   async getSplitsByUserId(userId: number): Promise<Split[]> {
     return this.prisma.split.findMany({
       where: {
-        // Только splits где пользователь является создателем
         creatorId: userId,
       },
       include: {
