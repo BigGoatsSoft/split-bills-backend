@@ -37,6 +37,12 @@ export class SplitsController {
   }
 
 
+  @Post(':splitId/notify')
+  @HttpCode(HttpStatus.OK)
+  async notifyDebtors(@Param('splitId', ParseIntPipe) splitId: number) {
+    return this.splitsService.notifyDebtors(splitId);
+  }
+
   @Get('/me')
   getMySplits(@Req() request: Request) {
     return this.splitsService.getSplitsByUserId(request.user.id);

@@ -2,10 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { Split } from '@prisma/client';
 import { CreateSplitDto } from './dto/create-split.dto';
+import { TelegramService } from '../telegram/telegram.service';
 
 @Injectable()
 export class SplitsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private telegramService: TelegramService,
+  ) {}
 
 
   async getPaylinkBySplitId(userId: number, splitId: number) {
@@ -104,5 +108,28 @@ export class SplitsService {
         creationDate: 'desc',
       },
     });
+  }
+
+  async notifyDebtors(splitId: number) {
+    const split = await this.prisma.split.findUnique({
+      where: { id: splitId },
+      include: {
+        debtors: {
+          include: {
+            user: true,
+          },
+        },
+      },
+    });
+    if (!split) throw new NotFoundException('Split not found');
+    const telegramIds = split.debtors
+      .map((d) => d.user?.telegramId)
+      .filter((id) => !!id);
+    if (!telegramIds.length) return { message: 'No debtors with Telegram ID' };
+    await this.telegramService.notifyDebtors(
+      telegramIds,
+      `Ватафак бро бабки нада "${split.name}"`
+    );
+    return { message: 'Notifications sent', count: telegramIds.length };
   }
 }

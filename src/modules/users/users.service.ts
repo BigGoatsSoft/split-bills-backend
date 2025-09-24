@@ -23,6 +23,13 @@ export class UsersService {
     };
   }
 
+  async updateBankAccountId(userId: number, bankAccountId: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { bankAccountId },
+    });
+  }
+
   async findOrCreateByTelegramId(telegramId: number, createUserDto: CreateUserDto) {
     const existingUser = await this.prisma.user.findFirst({
       where: { telegramId },

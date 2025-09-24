@@ -19,7 +19,7 @@ model User {
   avatar              String
   username            String
   telegramId          Int
-  bankAccountId       Int?
+  bankAccountId       String?
   bankOperationLink   BankOperationLink? @relation(fields: [bankOperationLinkId], references: [id])
   Debtor              Debtor[]
   Split               Split[]
