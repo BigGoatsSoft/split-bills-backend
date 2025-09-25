@@ -121,14 +121,12 @@ export class SplitsService {
       },
     });
     if (!split) throw new NotFoundException('Split not found');
-    const telegramIds = split.debtors.map((d) => d.user?.telegramId).filter((id) => !!id);
-    if (!telegramIds.length) return { message: 'No debtors with Telegram ID' };
-    await this.telegramService.notifyDebtors(telegramIds, `Ватафак бро бабки нада "${split.name}"`);
-    return { message: 'Notifications sent', count: telegramIds.length };
-  }
-
-  async testBot(telegramId: number) {
-    await this.telegramService.testMessage(telegramId, `привет киска, парень есть? <3`);
-    return { message: 'Notifications sent', count: telegramId };
+    const telegramDebtors = split.debtors.filter((d) => d.user?.telegramId);
+    if (!telegramDebtors.length) return { message: 'No debtors with Telegram ID' };
+    await this.telegramService.notifyDebtors(
+      telegramDebtors,
+      `Ватафак бро бабки нада "${split.name}"`
+    );
+    return { message: 'Notifications sent', count: telegramDebtors.length };
   }
 }
