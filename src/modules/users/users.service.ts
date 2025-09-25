@@ -51,4 +51,12 @@ export class UsersService {
 
     return await this.generateTokens(updatedUser);
   }
+
+  async refreshToken(refreshToken: string) {
+    const payload: JwtPayload = await this.jwtService.verifyAsync(refreshToken, {
+      secret: this.configService.get('JWT_REFRESH_SECRET'),
+    });
+
+    return this.generateTokens(payload);
+  }
 }

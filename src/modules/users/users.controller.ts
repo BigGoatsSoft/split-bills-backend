@@ -1,19 +1,63 @@
-import { Controller, Post, Body, Param, ParseIntPipe, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Param,
+  ParseIntPipe,
+  HttpCode,
+  HttpStatus,
+  Res,
+  Get,
+  Req,
+} from '@nestjs/common';
+import { Response, Request } from 'express';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { Public } from '@/guard/public.decorator';
+import { ConfigService } from '@nestjs/config';
+import { MILLISECONDS_IN_A_DAY } from '@/typings/shared';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly configService: ConfigService
+  ) {}
 
   @Public()
   @Post(':telegramId')
   @HttpCode(HttpStatus.OK)
-  findOrCreateByTelegramId(
+  async findOrCreateByTelegramId(
     @Param('telegramId', ParseIntPipe) telegramId: number,
-    @Body() createUserDto: CreateUserDto
+    @Body() createUserDto: CreateUserDto,
+    @Res({ passthrough: true }) response: Response
   ) {
-    return this.usersService.findOrCreateByTelegramId(telegramId, createUserDto);
+    const tokens = await this.usersService.findOrCreateByTelegramId(telegramId, createUserDto);
+    response.cookie('refreshToken', tokens.refreshToken, {
+      maxAge:
+        Number(String(this.configService.get('JWT_REFRESH_EXPIRES_IN')).slice(0, -1)) *
+        MILLISECONDS_IN_A_DAY,
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+    });
+    return { accessToken: tokens.accessToken };
+  }
+
+  @Public()
+  @Get('refresh')
+  async refreshToken(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    const refreshToken = request.cookies['refreshToken'];
+    const tokens = await this.usersService.refreshToken(refreshToken);
+
+    response.cookie('refreshToken', tokens.refreshToken, {
+      maxAge:
+        Number(String(this.configService.get('JWT_REFRESH_EXPIRES_IN')).slice(0, -1)) *
+        MILLISECONDS_IN_A_DAY,
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+    });
+    return { accessToken: tokens.accessToken };
   }
 }
