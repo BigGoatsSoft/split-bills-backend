@@ -132,4 +132,13 @@ export class SplitsService {
     );
     return { message: 'Notifications sent', count: telegramIds.length };
   }
+
+  async testBot(telegramId: number) {
+    
+    await this.telegramService.testMessage(
+      telegramId,
+      `привет киска, парень есть? <3`
+    );
+    return { message: 'Notifications sent', count: telegramId};
+  }
 }

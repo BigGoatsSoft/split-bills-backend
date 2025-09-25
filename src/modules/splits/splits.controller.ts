@@ -43,6 +43,12 @@ export class SplitsController {
     return this.splitsService.notifyDebtors(splitId);
   }
 
+  @Post('/testBot')
+  @HttpCode(HttpStatus.OK)
+  async testBot(@Req() request: Request) {
+    return this.splitsService.testBot(request.user.telegramId);
+  }
+
   @Get('/me')
   getMySplits(@Req() request: Request) {
     return this.splitsService.getSplitsByUserId(request.user.id);

@@ -31,30 +31,21 @@ export class UsersService {
   }
 
   async findOrCreateByTelegramId(telegramId: number, createUserDto: CreateUserDto) {
-    const existingUser = await this.prisma.user.findFirst({
-      where: { telegramId },
-      include: {
-        Debtor: true,
-        Split: true,
-      },
-    });
-
-    const updatedUser = await this.prisma.user.upsert({
-      create: {
-        ...createUserDto,
-        telegramId,
-      },
-      update: {
-        id: existingUser.id,
-        ...createUserDto,
-        telegramId,
-      },
-      where: { id: existingUser?.id },
-      include: {
-        Debtor: true,
-        Split: true,
-      },
-    });
+   const updatedUser = await this.prisma.user.upsert({
+    where: { telegramId },
+    create: {
+      ...createUserDto,
+      telegramId,
+    },
+    update: {
+      ...createUserDto,
+      telegramId,
+    },
+    include: {
+      Debtor: true,
+      Split: true,
+    },
+  });
 
     return await this.generateTokens(updatedUser);
   }
