@@ -16,7 +16,7 @@ datasource db {
 
 model User {
   id                  Int                @id @default(autoincrement())
-  avatar              String
+  avatar              String?
   username            String
   telegramId          Int                @unique
   bankAccountId       String?
