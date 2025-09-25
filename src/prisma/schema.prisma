@@ -21,8 +21,8 @@ model User {
   telegramId          Int                @unique
   bankAccountId       String?
   bankOperationLink   BankOperationLink? @relation(fields: [bankOperationLinkId], references: [id])
-  Debtor              Debtor[]
-  Split               Split[]
+  debtors             Debtor[]
+  splits              Split[]
   bankOperationLinkId Int?
 }
 

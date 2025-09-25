@@ -8,9 +8,8 @@ import { TelegramService } from '../telegram/telegram.service';
 export class SplitsService {
   constructor(
     private prisma: PrismaService,
-    private telegramService: TelegramService,
+    private telegramService: TelegramService
   ) {}
-
 
   async getPaylinkBySplitId(userId: number, splitId: number) {
     const split = await this.prisma.split.findUnique({
@@ -122,23 +121,14 @@ export class SplitsService {
       },
     });
     if (!split) throw new NotFoundException('Split not found');
-    const telegramIds = split.debtors
-      .map((d) => d.user?.telegramId)
-      .filter((id) => !!id);
+    const telegramIds = split.debtors.map((d) => d.user?.telegramId).filter((id) => !!id);
     if (!telegramIds.length) return { message: 'No debtors with Telegram ID' };
-    await this.telegramService.notifyDebtors(
-      telegramIds,
-      `Ватафак бро бабки нада "${split.name}"`
-    );
+    await this.telegramService.notifyDebtors(telegramIds, `Ватафак бро бабки нада "${split.name}"`);
     return { message: 'Notifications sent', count: telegramIds.length };
   }
 
   async testBot(telegramId: number) {
-    
-    await this.telegramService.testMessage(
-      telegramId,
-      `привет киска, парень есть? <3`
-    );
-    return { message: 'Notifications sent', count: telegramId};
+    await this.telegramService.testMessage(telegramId, `привет киска, парень есть? <3`);
+    return { message: 'Notifications sent', count: telegramId };
   }
 }

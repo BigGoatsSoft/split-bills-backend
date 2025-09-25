@@ -42,8 +42,8 @@ export class UsersService {
         telegramId,
       },
       include: {
-        Debtor: true,
-        Split: true,
+        debtors: true,
+        splits: true,
       },
     });
 

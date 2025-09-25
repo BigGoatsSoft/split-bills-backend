@@ -29,13 +29,11 @@ export class SplitsController {
     return this.splitsService.getSplit(splitId);
   }
 
-
   @Delete(':splitId')
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteSplit(@Req() request: Request, @Param('splitId', ParseIntPipe) splitId: number) {
     return this.splitsService.deleteSplit(request.user.id, splitId);
   }
-
 
   @Post(':splitId/notify')
   @HttpCode(HttpStatus.OK)
@@ -55,7 +53,10 @@ export class SplitsController {
   }
 
   @Get(':splitId/paylink')
-  async getPaylinkBySplitId(@Req() request: Request, @Param('splitId', ParseIntPipe) splitId: number) {
+  async getPaylinkBySplitId(
+    @Req() request: Request,
+    @Param('splitId', ParseIntPipe) splitId: number
+  ) {
     return this.splitsService.getPaylinkBySplitId(request.user.id, splitId);
   }
 }
