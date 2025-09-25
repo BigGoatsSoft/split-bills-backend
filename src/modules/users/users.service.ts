@@ -31,22 +31,30 @@ export class UsersService {
   }
 
   async findOrCreateByTelegramId(telegramId: number, createUserDto: CreateUserDto) {
-   const updatedUser = await this.prisma.user.upsert({
-    where: { telegramId },
-    create: {
-      ...createUserDto,
-      telegramId,
-    },
-    update: {
-      ...createUserDto,
-      telegramId,
-    },
-    include: {
-      Debtor: true,
-      Split: true,
-    },
-  });
+    const updatedUser = await this.prisma.user.upsert({
+      where: { telegramId },
+      create: {
+        ...createUserDto,
+        telegramId,
+      },
+      update: {
+        ...createUserDto,
+        telegramId,
+      },
+      include: {
+        Debtor: true,
+        Split: true,
+      },
+    });
 
     return await this.generateTokens(updatedUser);
+  }
+
+  async refreshToken(refreshToken: string) {
+    const payload: JwtPayload = await this.jwtService.verifyAsync(refreshToken, {
+      secret: this.configService.get('JWT_REFRESH_SECRET'),
+    });
+
+    return this.generateTokens(payload);
   }
 }
