@@ -29,14 +29,33 @@ export class SplitsController {
     return this.splitsService.getSplit(splitId);
   }
 
+
   @Delete(':splitId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteSplit(@Param('splitId', ParseIntPipe) splitId: number) {
-    return this.splitsService.deleteSplit(splitId);
+  deleteSplit(@Req() request: Request, @Param('splitId', ParseIntPipe) splitId: number) {
+    return this.splitsService.deleteSplit(request.user.id, splitId);
   }
 
-  @Get('/user/:userId')
-  getSplitsByUserId(@Param('userId', ParseIntPipe) userId: number) {
-    return this.splitsService.getSplitsByUserId(userId);
+
+  @Post(':splitId/notify')
+  @HttpCode(HttpStatus.OK)
+  async notifyDebtors(@Param('splitId', ParseIntPipe) splitId: number) {
+    return this.splitsService.notifyDebtors(splitId);
+  }
+
+  @Post('/testBot')
+  @HttpCode(HttpStatus.OK)
+  async testBot(@Req() request: Request) {
+    return this.splitsService.testBot(request.user.telegramId);
+  }
+
+  @Get('/me')
+  getMySplits(@Req() request: Request) {
+    return this.splitsService.getSplitsByUserId(request.user.id);
+  }
+
+  @Get(':splitId/paylink')
+  async getPaylinkBySplitId(@Req() request: Request, @Param('splitId', ParseIntPipe) splitId: number) {
+    return this.splitsService.getPaylinkBySplitId(request.user.id, splitId);
   }
 }

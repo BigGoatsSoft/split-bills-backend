@@ -2,10 +2,43 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { Split } from '@prisma/client';
 import { CreateSplitDto } from './dto/create-split.dto';
+import { TelegramService } from '../telegram/telegram.service';
 
 @Injectable()
 export class SplitsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private telegramService: TelegramService,
+  ) {}
+
+
+  async getPaylinkBySplitId(userId: number, splitId: number) {
+    const split = await this.prisma.split.findUnique({
+      where: { id: splitId },
+      select: {
+        creator: { select: { bankOperationLinkId: true } },
+        debtors: { select: { userId: true } },
+      },
+    });
+    if (!split) {
+      throw new NotFoundException('Split not found');
+    }
+    const isDebtor = split.debtors.some((d) => d.userId === userId);
+    if (!isDebtor) {
+      throw new NotFoundException('You are not a debtor in this split');
+    }
+    const bankOperationLinkId = split.creator.bankOperationLinkId;
+    if (!bankOperationLinkId) {
+      throw new NotFoundException('Creator has no bankOperationLink');
+    }
+    const bankOperationLink = await this.prisma.bankOperationLink.findUnique({
+      where: { id: bankOperationLinkId },
+    });
+    if (!bankOperationLink) {
+      throw new NotFoundException('BankOperationLink not found');
+    }
+    return bankOperationLink;
+  }
 
   async createSplit(creatorId: number, createSplitDto: CreateSplitDto): Promise<Split> {
     return this.prisma.split.create({
@@ -43,7 +76,16 @@ export class SplitsService {
     return split;
   }
 
-  async deleteSplit(splitId: number): Promise<Split> {
+  async deleteSplit(userId: number, splitId: number): Promise<Split> {
+    const split = await this.prisma.split.findUnique({
+      where: { id: splitId },
+    });
+    if (!split) {
+      throw new NotFoundException(`Split with ID ${splitId} not found`);
+    }
+    if (split.creatorId !== userId) {
+      throw new NotFoundException('You are not the creator of this split');
+    }
     return this.prisma.split.delete({
       where: { id: splitId },
     });
@@ -52,7 +94,6 @@ export class SplitsService {
   async getSplitsByUserId(userId: number): Promise<Split[]> {
     return this.prisma.split.findMany({
       where: {
-        // Только splits где пользователь является создателем
         creatorId: userId,
       },
       include: {
@@ -67,5 +108,37 @@ export class SplitsService {
         creationDate: 'desc',
       },
     });
+  }
+
+  async notifyDebtors(splitId: number) {
+    const split = await this.prisma.split.findUnique({
+      where: { id: splitId },
+      include: {
+        debtors: {
+          include: {
+            user: true,
+          },
+        },
+      },
+    });
+    if (!split) throw new NotFoundException('Split not found');
+    const telegramIds = split.debtors
+      .map((d) => d.user?.telegramId)
+      .filter((id) => !!id);
+    if (!telegramIds.length) return { message: 'No debtors with Telegram ID' };
+    await this.telegramService.notifyDebtors(
+      telegramIds,
+      `Ватафак бро бабки нада "${split.name}"`
+    );
+    return { message: 'Notifications sent', count: telegramIds.length };
+  }
+
+  async testBot(telegramId: number) {
+    
+    await this.telegramService.testMessage(
+      telegramId,
+      `привет киска, парень есть? <3`
+    );
+    return { message: 'Notifications sent', count: telegramId};
   }
 }

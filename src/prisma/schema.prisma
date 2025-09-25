@@ -18,8 +18,8 @@ model User {
   id                  Int                @id @default(autoincrement())
   avatar              String
   username            String
-  telegramId          Int
-  bankAccountId       Int?
+  telegramId          Int                @unique
+  bankAccountId       String?
   bankOperationLink   BankOperationLink? @relation(fields: [bankOperationLinkId], references: [id])
   Debtor              Debtor[]
   Split               Split[]

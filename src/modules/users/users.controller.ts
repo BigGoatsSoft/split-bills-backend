@@ -6,6 +6,7 @@ import {
   ParseIntPipe,
   HttpCode,
   HttpStatus,
+  Patch,
   Res,
   Get,
   Req,
@@ -46,6 +47,7 @@ export class UsersController {
 
   @Public()
   @Get('refresh')
+  @HttpCode(HttpStatus.OK)
   async refreshToken(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     const refreshToken = request.cookies['refreshToken'];
     const tokens = await this.usersService.refreshToken(refreshToken);
@@ -59,5 +61,11 @@ export class UsersController {
       sameSite: 'none',
     });
     return { accessToken: tokens.accessToken };
+  }
+
+  @Patch('account')
+  @HttpCode(HttpStatus.OK)
+  async updateBankAccountId(@Req() request: Request, @Body('bankAccountId') bankAccountId: string) {
+    return this.usersService.updateBankAccountId(request.user.id, bankAccountId);
   }
 }
