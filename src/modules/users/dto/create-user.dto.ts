@@ -6,7 +6,12 @@ export class CreateUserDto {
   @IsString()
   avatar: string;
 
+  @IsOptional()
   @IsNotEmpty()
   @IsString()
   username: string;
+
+  @IsNotEmpty()
+  @IsString()
+  name: string;
 }

@@ -17,7 +17,8 @@ datasource db {
 model User {
   id                  Int                @id @default(autoincrement())
   avatar              String?
-  username            String
+  username            String?
+  name                String
   telegramId          Int                @unique
   bankAccountId       String?
   bankOperationLink   BankOperationLink? @relation(fields: [bankOperationLinkId], references: [id])
