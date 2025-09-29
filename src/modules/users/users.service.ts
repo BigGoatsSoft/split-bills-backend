@@ -4,6 +4,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { JwtPayload } from '@/typings/user';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { PatchUserDto } from './dto/patch-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -23,24 +24,18 @@ export class UsersService {
     };
   }
 
-  async updateBankAccountId(userId: number, bankAccountId: string) {
+  async updateAccount(userId: number, patchUserDto: PatchUserDto) {
     return this.prisma.user.update({
       where: { id: userId },
-      data: { bankAccountId },
+      data: patchUserDto,
     });
   }
 
-  async findOrCreateByTelegramId(telegramId: number, createUserDto: CreateUserDto) {
+  async login(createUserDto: CreateUserDto) {
     const updatedUser = await this.prisma.user.upsert({
-      where: { telegramId },
-      create: {
-        ...createUserDto,
-        telegramId,
-      },
-      update: {
-        ...createUserDto,
-        telegramId,
-      },
+      where: { telegramId: createUserDto.telegramId },
+      create: createUserDto,
+      update: createUserDto,
       include: {
         debtors: true,
         splits: true,
@@ -48,6 +43,12 @@ export class UsersService {
     });
 
     return await this.generateTokens(updatedUser);
+  }
+
+  getMe(userId: number) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+    });
   }
 
   async refreshToken(refreshToken: string) {

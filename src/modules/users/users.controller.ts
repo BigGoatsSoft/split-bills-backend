@@ -1,22 +1,11 @@
-import {
-  Controller,
-  Post,
-  Body,
-  Param,
-  ParseIntPipe,
-  HttpCode,
-  HttpStatus,
-  Patch,
-  Res,
-  Get,
-  Req,
-} from '@nestjs/common';
+import { Controller, Post, Body, Patch, Res, Get, Req } from '@nestjs/common';
 import { Response, Request } from 'express';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { Public } from '@/guard/public.decorator';
 import { ConfigService } from '@nestjs/config';
 import { MILLISECONDS_IN_A_DAY } from '@/typings/shared';
+import { PatchUserDto } from './dto/patch-user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -26,14 +15,12 @@ export class UsersController {
   ) {}
 
   @Public()
-  @Post(':telegramId')
-  @HttpCode(HttpStatus.OK)
-  async findOrCreateByTelegramId(
-    @Param('telegramId', ParseIntPipe) telegramId: number,
+  @Post()
+  async login(
     @Body() createUserDto: CreateUserDto,
     @Res({ passthrough: true }) response: Response
   ) {
-    const tokens = await this.usersService.findOrCreateByTelegramId(telegramId, createUserDto);
+    const tokens = await this.usersService.login(createUserDto);
     response.cookie('refreshToken', tokens.refreshToken, {
       maxAge:
         Number(String(this.configService.get('JWT_REFRESH_EXPIRES_IN')).slice(0, -1)) *
@@ -47,7 +34,6 @@ export class UsersController {
 
   @Public()
   @Get('refresh')
-  @HttpCode(HttpStatus.OK)
   async refreshToken(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     const refreshToken = request.cookies['refreshToken'];
     const tokens = await this.usersService.refreshToken(refreshToken);
@@ -63,9 +49,13 @@ export class UsersController {
     return { accessToken: tokens.accessToken };
   }
 
-  @Patch('account')
-  @HttpCode(HttpStatus.OK)
-  async updateBankAccountId(@Req() request: Request, @Body('bankAccountId') bankAccountId: string) {
-    return this.usersService.updateBankAccountId(request.user.id, bankAccountId);
+  @Get('me')
+  getMe(@Req() request: Request) {
+    return this.usersService.getMe(request.user.id);
+  }
+
+  @Patch('me')
+  async updateAccount(@Req() request: Request, @Body() patchUserDto: PatchUserDto) {
+    return this.usersService.updateAccount(request.user.id, patchUserDto);
   }
 }

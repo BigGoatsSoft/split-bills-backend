@@ -20,11 +20,13 @@ model User {
   username            String?
   name                String
   telegramId          Int                @unique
-  bankAccountId       String?
+  cardErip            String?
+  cardNumber          String?
   bankOperationLink   BankOperationLink? @relation(fields: [bankOperationLinkId], references: [id])
   debtors             Debtor[]
   splits              Split[]
   bankOperationLinkId Int?
+  notifyMessage       String?
 }
 
 model Split {

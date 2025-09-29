@@ -1,6 +1,10 @@
-import { IsNotEmpty, IsString, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsNumber } from 'class-validator';
 
 export class CreateUserDto {
+  @IsNotEmpty()
+  @IsNumber()
+  telegramId: number;
+
   @IsOptional()
   @IsNotEmpty()
   @IsString()

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { BankOperationLinksModule } from './modules/bank-operation-links/bank-operation-links.module';
 import { UsersModule } from './modules/users/users.module';
 import { SplitsModule } from './modules/splits/splits.module';
 import { DebtsModule } from './modules/debts/debts.module';
@@ -14,6 +15,7 @@ import { AuthGuard } from './guard/auth.guard';
     UsersModule,
     SplitsModule,
     DebtsModule,
+    BankOperationLinksModule,
   ],
   controllers: [],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
