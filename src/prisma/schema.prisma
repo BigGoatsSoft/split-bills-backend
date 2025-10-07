@@ -35,7 +35,6 @@ model Split {
   creatorId    Int
   debtors      Debtor[]
   creationDate DateTime
-  currencyId   Int
   name         String
   description  String?
 }

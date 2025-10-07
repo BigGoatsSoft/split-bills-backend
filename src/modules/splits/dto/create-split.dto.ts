@@ -4,18 +4,11 @@ import { Type } from 'class-transformer';
 export class CreateDebtorDto {
   @IsNotEmpty()
   @IsInt()
-  userid: number;
-
-  @IsNotEmpty()
-  @IsInt()
   amount: number;
 
   @IsNotEmpty()
   @IsString()
   name: string;
-
-  @IsOptional()
-  payDate?: Date;
 }
 
 export class CreateSplitDto {
@@ -27,9 +20,10 @@ export class CreateSplitDto {
   @IsString()
   description?: string;
 
-  @IsNotEmpty()
-  @IsInt()
-  currencyId: number;
+  // TODO: Add currency
+  // @IsNotEmpty()
+  // @IsInt()
+  // currencyId: number;
 
   @IsArray()
   @ValidateNested({ each: true })
