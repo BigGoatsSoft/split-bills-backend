@@ -3,8 +3,8 @@ FROM node:20-alpine AS builder
 RUN apk add --no-cache python3 make g++ libc6-compat
 WORKDIR /app
 COPY package.json yarn.lock ./
-RUN npm config set registry "http://registry.npmjs.org"
-RUN yarn config set registry "http://registry.npmjs.org"
+# RUN npm config set registry "http://registry.npmjs.org"
+# RUN yarn config set registry "http://registry.npmjs.org"
 RUN yarn install
 COPY . .
 RUN npx prisma generate
