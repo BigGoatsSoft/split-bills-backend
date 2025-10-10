@@ -7,8 +7,8 @@ RUN npm config set registry "http://registry.npmjs.org"
 RUN yarn config set registry "http://registry.npmjs.org"
 RUN yarn install
 COPY . .
-RUN yarn build
 RUN npx prisma generate
+RUN yarn build
 
 # production image
 FROM node:20-alpine AS runner
