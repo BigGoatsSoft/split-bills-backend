@@ -62,4 +62,5 @@ jobs:
           docker compose pull
           docker compose down
           docker compose up -d
+          docker compose exec app npx prisma migrate deploy
           docker system prune -f
