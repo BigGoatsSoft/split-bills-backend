@@ -19,23 +19,13 @@ export class DebtsService {
         creator: {
           select: {
             id: true,
+            name: true,
             username: true,
             avatar: true,
             telegramId: true,
           },
         },
-        debtors: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                username: true,
-                avatar: true,
-                telegramId: true,
-              },
-            },
-          },
-        },
+        debtors: true,
       },
       orderBy: {
         creationDate: 'desc',

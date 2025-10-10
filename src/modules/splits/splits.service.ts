@@ -59,10 +59,26 @@ export class SplitsService {
     const split = await this.prisma.split.findUnique({
       where: { id: splitId },
       include: {
-        creator: true,
+        creator: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            avatar: true,
+            telegramId: true,
+          },
+        },
         debtors: {
           include: {
-            user: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                username: true,
+                avatar: true,
+                telegramId: true,
+              },
+            },
           },
         },
       },
@@ -99,7 +115,15 @@ export class SplitsService {
         creator: true,
         debtors: {
           include: {
-            user: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                username: true,
+                avatar: true,
+                telegramId: true,
+              },
+            },
           },
         },
       },

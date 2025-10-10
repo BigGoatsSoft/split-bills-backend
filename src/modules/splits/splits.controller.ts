@@ -24,9 +24,22 @@ export class SplitsController {
     return this.splitsService.createSplit(request.user.id, createSplitDto);
   }
 
+  @Get('/me')
+  getMySplits(@Req() request: Request) {
+    return this.splitsService.getSplitsByUserId(request.user.id);
+  }
+
   @Get(':splitId')
   getSplit(@Param('splitId', ParseIntPipe) splitId: number) {
     return this.splitsService.getSplit(splitId);
+  }
+
+  @Get(':splitId/paylink')
+  async getPaylinkBySplitId(
+    @Req() request: Request,
+    @Param('splitId', ParseIntPipe) splitId: number
+  ) {
+    return this.splitsService.getPaylinkBySplitId(request.user.id, splitId);
   }
 
   @Delete(':splitId')
@@ -39,18 +52,5 @@ export class SplitsController {
   @HttpCode(HttpStatus.OK)
   async notifyDebtors(@Param('splitId', ParseIntPipe) splitId: number) {
     return this.splitsService.notifyDebtors(splitId);
-  }
-
-  @Get('/me')
-  getMySplits(@Req() request: Request) {
-    return this.splitsService.getSplitsByUserId(request.user.id);
-  }
-
-  @Get(':splitId/paylink')
-  async getPaylinkBySplitId(
-    @Req() request: Request,
-    @Param('splitId', ParseIntPipe) splitId: number
-  ) {
-    return this.splitsService.getPaylinkBySplitId(request.user.id, splitId);
   }
 }

@@ -1,9 +1,16 @@
-import { IsNotEmpty, IsString, IsInt, IsOptional, IsArray, ValidateNested } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsOptional,
+  IsArray,
+  ValidateNested,
+  IsNumber,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateDebtorDto {
   @IsNotEmpty()
-  @IsInt()
+  @IsNumber()
   amount: number;
 
   @IsNotEmpty()
