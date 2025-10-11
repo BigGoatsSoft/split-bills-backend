@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { Split } from '@prisma/client';
 import { TelegramService } from '../telegram/telegram.service';
+import { PatchDebtorDto } from './dto/patch-debtor.dto';
 
 @Injectable()
 export class DebtsService {
@@ -36,7 +37,8 @@ export class DebtsService {
       },
     });
   }
-  async patchDebtor(userId: number, debtorId: number, dto: { requestPaymentConfirm?: boolean }) {
+
+  async patchDebtor(userId: number, debtorId: number, patchData: PatchDebtorDto) {
     const debtor = await this.prisma.debtor.findUnique({
       where: { id: debtorId },
       include: {
@@ -47,33 +49,32 @@ export class DebtsService {
         },
       },
     });
-    if (!debtor) return null;
+    if (!debtor) {
+      throw new NotFoundException('Debtor not found');
+    }
+
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     const username = user?.username ?? user?.name ?? 'unknown';
-    if (dto.requestPaymentConfirm !== undefined) {
+
+    if (patchData.isConfirmRequested) {
       if (debtor.userId === userId) {
         await this.telegramService.sendMessage(
           debtor.split.creator.telegramId,
           `Пользователь (${username}) отправил запрос на подтверждение получения вами денег в вашем сплите ${debtor.split.name}`
         );
-        return this.prisma.debtor.update({
-          where: { id: debtorId },
-          data: { isConfirmRequested: true },
-        });
       }
-      return null;
     }
-    if (debtor.userId === null || debtor.userId === userId) {
+    if (!debtor.userId) {
       await this.telegramService.sendMessage(
         debtor.split.creator.telegramId,
         `Пользователь (${username}) подключился к вашему сплиту (${debtor.split.name})`
       );
-      return this.prisma.debtor.update({
-        where: { id: debtorId },
-        data: { userId: userId },
-      });
     }
-    return null;
+
+    return this.prisma.debtor.update({
+      where: { id: debtorId },
+      data: { ...patchData, userId },
+    });
   }
 
   async confirmPayment(userId: number, debtorId: number) {
@@ -88,12 +89,18 @@ export class DebtsService {
         user: true,
       },
     });
-    if (!debtor) return null;
-    if (debtor.split.creatorId !== userId) return null;
+    if (!debtor) {
+      throw new NotFoundException('Debtor not found');
+    }
+    if (debtor.split.creatorId !== userId) {
+      throw new ForbiddenException('You are not the creator of this split');
+    }
+
     await this.telegramService.sendMessage(
       debtor.user?.telegramId ?? 0,
       `Пользователь (${debtor.split.creator.username ?? debtor.split.creator.name ?? 'unknown'}) подтвердил получение денег от вас в сплите (${debtor.split.name})`
     );
+
     return this.prisma.debtor.update({
       where: { id: debtorId },
       data: { payDate: new Date() },

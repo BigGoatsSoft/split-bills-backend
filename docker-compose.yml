@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   app:
-    image: ghcr.io/bigballssoft/split-bills-backend:sb-2
+    image: ghcr.io/bigballssoft/split-bills-backend:main
     restart: unless-stopped
     env_file:
       - .env

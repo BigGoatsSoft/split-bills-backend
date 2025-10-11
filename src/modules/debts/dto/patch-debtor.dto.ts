@@ -1,3 +1,6 @@
+import { IsBoolean } from 'class-validator';
+
 export class PatchDebtorDto {
-  requestPaymentConfirm?: boolean;
+  @IsBoolean()
+  isConfirmRequested?: boolean;
 }
