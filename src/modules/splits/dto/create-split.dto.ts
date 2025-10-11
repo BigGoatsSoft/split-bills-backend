@@ -1,21 +1,21 @@
-import { IsNotEmpty, IsString, IsInt, IsOptional, IsArray, ValidateNested } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsOptional,
+  IsArray,
+  ValidateNested,
+  IsNumber,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateDebtorDto {
   @IsNotEmpty()
-  @IsInt()
-  userid: number;
-
-  @IsNotEmpty()
-  @IsInt()
+  @IsNumber()
   amount: number;
 
   @IsNotEmpty()
   @IsString()
   name: string;
-
-  @IsOptional()
-  payDate?: Date;
 }
 
 export class CreateSplitDto {
@@ -27,9 +27,10 @@ export class CreateSplitDto {
   @IsString()
   description?: string;
 
-  @IsNotEmpty()
-  @IsInt()
-  currencyId: number;
+  // TODO: Add currency
+  // @IsNotEmpty()
+  // @IsInt()
+  // currencyId: number;
 
   @IsArray()
   @ValidateNested({ each: true })
