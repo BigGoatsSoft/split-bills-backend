@@ -1,0 +1,10 @@
+version: '3.8'
+
+services:
+  app:
+    image: ghcr.io/bigballssoft/split-bills-backend:main
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production

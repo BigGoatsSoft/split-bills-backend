@@ -40,14 +40,15 @@ model Split {
 }
 
 model Debtor {
-  id      Int       @id @default(autoincrement())
-  split   Split     @relation(fields: [splitId], references: [id], onDelete: Cascade)
-  splitId Int
-  user    User?     @relation(fields: [userId], references: [id])
-  userId  Int?
-  amount  Float
-  name    String
-  payDate DateTime?
+  id                 Int       @id @default(autoincrement())
+  split              Split     @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  splitId            Int
+  user               User?     @relation(fields: [userId], references: [id])
+  userId             Int?
+  amount             Float
+  isConfirmRequested Boolean   @default(false)
+  name               String
+  payDate            DateTime?
 }
 
 model BankOperationLink {
