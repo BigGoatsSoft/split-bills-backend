@@ -3,6 +3,7 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { Split } from '@prisma/client';
 import { CreateSplitDto } from './dto/create-split.dto';
 import { TelegramService } from '../telegram/telegram.service';
+import { JwtPayload } from '@/typings/user';
 
 @Injectable()
 export class SplitsService {
@@ -11,10 +12,15 @@ export class SplitsService {
     private telegramService: TelegramService
   ) {}
 
-  async createSplit(creatorId: number, createSplitDto: CreateSplitDto): Promise<Split> {
+  async createSplit(creator: JwtPayload, createSplitDto: CreateSplitDto): Promise<Split> {
+    const user = await this.prisma.user.findUnique({ where: { id: creator.id } });
+    if (!user.cardErip && !user.cardNumber) {
+      throw new NotFoundException('User has no card');
+    }
+
     return this.prisma.split.create({
       data: {
-        creatorId,
+        creatorId: creator.id,
         ...createSplitDto,
         creationDate: new Date(),
         debtors: {

@@ -21,7 +21,7 @@ export class SplitsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   createSplit(@Req() request: Request, @Body() createSplitDto: CreateSplitDto) {
-    return this.splitsService.createSplit(request.user.id, createSplitDto);
+    return this.splitsService.createSplit(request.user, createSplitDto);
   }
 
   @Get('/me')
