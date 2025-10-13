@@ -34,14 +34,6 @@ export class SplitsController {
     return this.splitsService.getSplit(splitId);
   }
 
-  @Get(':splitId/paylink')
-  async getPaylinkBySplitId(
-    @Req() request: Request,
-    @Param('splitId', ParseIntPipe) splitId: number
-  ) {
-    return this.splitsService.getPaylinkBySplitId(request.user.id, splitId);
-  }
-
   @Delete(':splitId')
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteSplit(@Req() request: Request, @Param('splitId', ParseIntPipe) splitId: number) {

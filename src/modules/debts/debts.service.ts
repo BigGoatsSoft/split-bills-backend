@@ -60,20 +60,31 @@ export class DebtsService {
       if (debtor.userId === userId) {
         await this.telegramService.sendMessage(
           debtor.split.creator.telegramId,
-          `Пользователь (${username}) отправил запрос на подтверждение получения вами денег в вашем сплите ${debtor.split.name}`
+          `User (${username}) requested payment confirmation in split (${debtor.split.name})`
         );
       }
     }
     if (!debtor.userId) {
       await this.telegramService.sendMessage(
         debtor.split.creator.telegramId,
-        `Пользователь (${username}) подключился к вашему сплиту (${debtor.split.name})`
+        `User (${username}) accepted debt in split (${debtor.split.name})`
       );
     }
 
     return this.prisma.debtor.update({
       where: { id: debtorId },
       data: { ...patchData, userId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            avatar: true,
+            telegramId: true,
+          },
+        },
+      },
     });
   }
 
@@ -98,12 +109,23 @@ export class DebtsService {
 
     await this.telegramService.sendMessage(
       debtor.user?.telegramId ?? 0,
-      `Пользователь (${debtor.split.creator.username ?? debtor.split.creator.name ?? 'unknown'}) подтвердил получение денег от вас в сплите (${debtor.split.name})`
+      `User (${debtor.split.creator.username ?? debtor.split.creator.name ?? 'unknown'}) confirmed your payment in split (${debtor.split.name})`
     );
 
     return this.prisma.debtor.update({
       where: { id: debtorId },
       data: { payDate: new Date() },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            avatar: true,
+            telegramId: true,
+          },
+        },
+      },
     });
   }
 }

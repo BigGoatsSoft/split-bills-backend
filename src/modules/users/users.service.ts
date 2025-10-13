@@ -42,7 +42,7 @@ export class UsersService {
       },
     });
 
-    return await this.generateTokens(updatedUser);
+    return await this.generateTokens({ id: updatedUser.id, telegramId: updatedUser.telegramId });
   }
 
   getMe(userId: number) {
