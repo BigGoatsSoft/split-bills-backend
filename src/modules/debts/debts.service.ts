@@ -52,6 +52,9 @@ export class DebtsService {
     if (!debtor) {
       throw new NotFoundException('Debtor not found');
     }
+    if (debtor.userId && debtor.userId !== userId) {
+      throw new ForbiddenException('This is debt of another user');
+    }
 
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     const username = user?.username ?? user?.name ?? 'unknown';
