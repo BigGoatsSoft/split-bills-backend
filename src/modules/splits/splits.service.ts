@@ -33,7 +33,7 @@ export class SplitsService {
     });
   }
 
-  async getSplit(splitId: number): Promise<Split> {
+  async getSplit(splitId: string): Promise<Split> {
     const split = await this.prisma.split.findUnique({
       where: { id: splitId },
       include: {
@@ -72,7 +72,7 @@ export class SplitsService {
     return split;
   }
 
-  async deleteSplit(userId: number, splitId: number): Promise<Split> {
+  async deleteSplit(userId: number, splitId: string): Promise<Split> {
     const split = await this.prisma.split.findUnique({
       where: { id: splitId },
     });
@@ -114,7 +114,7 @@ export class SplitsService {
     });
   }
 
-  async notifyDebtors(splitId: number) {
+  async notifyDebtors(splitId: string) {
     const split = await this.prisma.split.findUnique({
       where: { id: splitId },
       include: {

@@ -5,7 +5,6 @@ import {
   Delete,
   Param,
   Body,
-  ParseIntPipe,
   HttpCode,
   HttpStatus,
   Req,
@@ -30,19 +29,19 @@ export class SplitsController {
   }
 
   @Get(':splitId')
-  getSplit(@Param('splitId', ParseIntPipe) splitId: number) {
+  getSplit(@Param('splitId') splitId: string) {
     return this.splitsService.getSplit(splitId);
   }
 
   @Delete(':splitId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteSplit(@Req() request: Request, @Param('splitId', ParseIntPipe) splitId: number) {
+  deleteSplit(@Req() request: Request, @Param('splitId') splitId: string) {
     return this.splitsService.deleteSplit(request.user.id, splitId);
   }
 
   @Post(':splitId/notify')
   @HttpCode(HttpStatus.OK)
-  async notifyDebtors(@Param('splitId', ParseIntPipe) splitId: number) {
+  async notifyDebtors(@Param('splitId') splitId: string) {
     return this.splitsService.notifyDebtors(splitId);
   }
 }

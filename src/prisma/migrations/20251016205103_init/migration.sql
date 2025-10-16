@@ -15,7 +15,7 @@ CREATE TABLE "User" (
 
 -- CreateTable
 CREATE TABLE "Split" (
-    "id" SERIAL NOT NULL,
+    "id" UUID NOT NULL,
     "creatorId" INTEGER NOT NULL,
     "creationDate" TIMESTAMP(3) NOT NULL,
     "name" TEXT NOT NULL,
@@ -27,9 +27,10 @@ CREATE TABLE "Split" (
 -- CreateTable
 CREATE TABLE "Debtor" (
     "id" SERIAL NOT NULL,
-    "splitId" INTEGER NOT NULL,
+    "splitId" UUID NOT NULL,
     "userId" INTEGER,
     "amount" DOUBLE PRECISION NOT NULL,
+    "isConfirmRequested" BOOLEAN NOT NULL DEFAULT false,
     "name" TEXT NOT NULL,
     "payDate" TIMESTAMP(3),
 
