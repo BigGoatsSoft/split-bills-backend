@@ -3,6 +3,7 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { Split } from '@prisma/client';
 import { CreateSplitDto } from './dto/create-split.dto';
 import { TelegramService } from '../telegram/telegram.service';
+import { JwtPayload } from '@/typings/user';
 
 @Injectable()
 export class SplitsService {
@@ -11,38 +12,15 @@ export class SplitsService {
     private telegramService: TelegramService
   ) {}
 
-  async getPaylinkBySplitId(userId: number, splitId: number) {
-    const split = await this.prisma.split.findUnique({
-      where: { id: splitId },
-      select: {
-        creator: { select: { bankOperationLinkId: true } },
-        debtors: { select: { userId: true } },
-      },
-    });
-    if (!split) {
-      throw new NotFoundException('Split not found');
+  async createSplit(creator: JwtPayload, createSplitDto: CreateSplitDto): Promise<Split> {
+    const user = await this.prisma.user.findUnique({ where: { id: creator.id } });
+    if (!user.cardErip && !user.cardNumber) {
+      throw new NotFoundException('User has no card');
     }
-    const isDebtor = split.debtors.some((d) => d.userId === userId);
-    if (!isDebtor) {
-      throw new NotFoundException('You are not a debtor in this split');
-    }
-    const bankOperationLinkId = split.creator.bankOperationLinkId;
-    if (!bankOperationLinkId) {
-      throw new NotFoundException('Creator has no bankOperationLink');
-    }
-    const bankOperationLink = await this.prisma.bankOperationLink.findUnique({
-      where: { id: bankOperationLinkId },
-    });
-    if (!bankOperationLink) {
-      throw new NotFoundException('BankOperationLink not found');
-    }
-    return bankOperationLink;
-  }
 
-  async createSplit(creatorId: number, createSplitDto: CreateSplitDto): Promise<Split> {
     return this.prisma.split.create({
       data: {
-        creatorId,
+        creatorId: creator.id,
         ...createSplitDto,
         creationDate: new Date(),
         debtors: {
@@ -55,14 +33,33 @@ export class SplitsService {
     });
   }
 
-  async getSplit(splitId: number): Promise<Split> {
+  async getSplit(splitId: string): Promise<Split> {
     const split = await this.prisma.split.findUnique({
       where: { id: splitId },
       include: {
-        creator: true,
+        creator: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            avatar: true,
+            telegramId: true,
+            bankOperationLink: true,
+            cardErip: true,
+            cardNumber: true,
+          },
+        },
         debtors: {
           include: {
-            user: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                username: true,
+                avatar: true,
+                telegramId: true,
+              },
+            },
           },
         },
       },
@@ -75,7 +72,7 @@ export class SplitsService {
     return split;
   }
 
-  async deleteSplit(userId: number, splitId: number): Promise<Split> {
+  async deleteSplit(userId: number, splitId: string): Promise<Split> {
     const split = await this.prisma.split.findUnique({
       where: { id: splitId },
     });
@@ -99,7 +96,15 @@ export class SplitsService {
         creator: true,
         debtors: {
           include: {
-            user: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                username: true,
+                avatar: true,
+                telegramId: true,
+              },
+            },
           },
         },
       },
@@ -109,10 +114,11 @@ export class SplitsService {
     });
   }
 
-  async notifyDebtors(splitId: number) {
+  async notifyDebtors(splitId: string) {
     const split = await this.prisma.split.findUnique({
       where: { id: splitId },
       include: {
+        creator: true,
         debtors: {
           include: {
             user: true,
@@ -121,12 +127,20 @@ export class SplitsService {
       },
     });
     if (!split) throw new NotFoundException('Split not found');
-    const telegramDebtors = split.debtors.filter((d) => d.user?.telegramId);
-    if (!telegramDebtors.length) return { message: 'No debtors with Telegram ID' };
-    await this.telegramService.notifyDebtors(
-      telegramDebtors,
-      `Ватафак бро бабки нада "${split.name}"`
+    const telegramDebtors = split.debtors.filter((d) => d.user?.telegramId && !d.payDate);
+    if (!telegramDebtors.length) return { message: 'No associated debtors found' };
+
+    await Promise.all(
+      telegramDebtors.map((d) => {
+        return this.telegramService.notifyDebtor(
+          d.user.telegramId,
+          splitId,
+          `Split: ${split.name}\nAmount: ${d.amount} BYN\n${split.creator.notifyMessage || ''}`
+        );
+      })
     );
-    return { message: 'Notifications sent', count: telegramDebtors.length };
+    return {
+      message: `Notification${telegramDebtors.length > 1 ? 's' : ''} sent to ${telegramDebtors.length} debtor${telegramDebtors.length > 1 ? 's' : ''}`,
+    };
   }
 }
